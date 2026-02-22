@@ -1,0 +1,294 @@
+@page
+@model aitalk.Pages.ChatModel
+@{
+    ViewData["Title"] = "AI Chat - RAG System";
+}
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h1><i class="bi bi-chat-dots"></i> AI Assistant</h1>
+        <p class="text-muted">Ask questions about your documents</p>
+        <button class="btn btn-outline-danger btn-sm" onclick="clearChat()">
+            <i class="bi bi-trash"></i> Clear History
+        </button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        @if (!Model.ChatHistory.Any())
+        {
+            <div class="welcome-message">
+                <i class="bi bi-robot" style="font-size: 3rem; color: #6f42c1;"></i>
+                <h3>Welcome to AI Assistant!</h3>
+                <p>Ask me anything about your uploaded documents.</p>
+            </div>
+        }
+
+        @foreach (var message in Model.ChatHistory)
+        {
+            <div class="message @message.Role">
+                <div class="message-avatar">
+                    @if (message.Role == "user")
+                    {
+                        <i class="bi bi-person-circle"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-robot"></i>
+                    }
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <strong>@(message.Role == "user" ? "You" : "AI Assistant")</strong>
+                        <span class="message-time">@message.Timestamp.ToString("HH:mm")</span>
+                    </div>
+                    <div class="message-text">@message.Content</div>
+                </div>
+            </div>
+        }
+
+        @if (Model.IsProcessing)
+        {
+            <div class="message assistant">
+                <div class="message-avatar">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="chat-input-container">
+        <form method="post" id="chatForm">
+            <div class="input-group">
+                <input type="text" 
+                       name="question" 
+                       class="form-control" 
+                       placeholder="Type your question here..." 
+                       autocomplete="off"
+                       required
+                       @(Model.IsProcessing ? "disabled" : "")>
+                <button type="submit" 
+                        class="btn btn-primary" 
+                        @(Model.IsProcessing ? "disabled" : "")>
+                    <i class="bi bi-send"></i> Send
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.SourceDocuments.Any())
+    {
+        <div class="source-documents mt-3">
+            <h6><i class="bi bi-book"></i> Source Documents:</h6>
+            <div class="badge-container">
+                @foreach (var doc in Model.SourceDocuments)
+                {
+                    <span class="badge bg-info">@doc</span>
+                }
+            </div>
+            <small class="text-muted">Tokens used: @Model.TokensUsed</small>
+        </div>
+    }
+</div>
+
+<style>
+    .chat-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+        height: calc(100vh - 100px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-header {
+        text-align: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .welcome-message {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .message {
+        display: flex;
+        margin-bottom: 20px;
+        animation: fadeIn 0.3s;
+    }
+
+    .message.user {
+        flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+        font-size: 2rem;
+        margin: 0 10px;
+    }
+
+    .message.user .message-avatar {
+        color: #0d6efd;
+    }
+
+    .message.assistant .message-avatar {
+        color: #6f42c1;
+    }
+
+    .message-content {
+        background: white;
+        padding: 12px 16px;
+        border-radius: 15px;
+        max-width: 70%;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .message.user .message-content {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 0.85rem;
+    }
+
+    .message-time {
+        opacity: 0.7;
+        font-size: 0.75rem;
+    }
+
+    .message-text {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .chat-input-container {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .input-group input {
+        border-radius: 25px 0 0 25px;
+        border-right: none;
+    }
+
+    .input-group button {
+        border-radius: 0 25px 25px 0;
+    }
+
+    .typing-indicator {
+        display: flex;
+        gap: 5px;
+        padding: 10px;
+    }
+
+    .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        background: #6f42c1;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-indicator span:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+
+    .typing-indicator span:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+
+    @@keyframes bounce {
+        0%, 80%, 100% {
+            transform: scale(0);
+        }
+        40% {
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .source-documents {
+        padding: 15px;
+        background: #e7f3ff;
+        border-radius: 8px;
+    }
+
+    .badge-container {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+    }
+</style>
+
+<script>
+    function scrollToBottom() {
+        const chatMessages = document.getElementById('chatMessages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function clearChat() {
+        if (confirm('Are you sure you want to clear the chat history?')) {
+            const response = await fetch('/Chat?handler=ClearHistory', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+
+            if (response.ok) {
+                location.reload();
+            }
+        }
+    }
+
+    window.addEventListener('load', scrollToBottom);
+
+    // Auto-scroll when new messages arrive
+    const observer = new MutationObserver(scrollToBottom);
+    observer.observe(document.getElementById('chatMessages'), {
+        childList: true,
+        subtree: true
+    });
+</script>

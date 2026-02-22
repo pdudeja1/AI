@@ -1,0 +1,261 @@
+@page
+@model aitalk.Pages.DocumentsModel
+@{
+    ViewData["Title"] = "Documents";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-files"></i> Document Management</h2>
+            <p class="text-muted">Upload and manage your documents for RAG</p>
+        </div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDocumentModal">
+                <i class="bi bi-plus-circle"></i> Add Document
+            </button>
+            <button type="button" class="btn btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addFromUrlModal">
+                <i class="bi bi-globe"></i> Add from URL
+            </button>
+        </div>
+    </div>
+    
+    @if (Model.SuccessMessage != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    <!-- Documents List -->
+    <div class="row">
+        @if (Model.Documents == null || !Model.Documents.Any())
+        {
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="mt-3">No documents yet</h4>
+                        <p class="text-muted">Upload your first document to get started</p>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDocumentModal">
+                            <i class="bi bi-plus-circle"></i> Add Document
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var doc in Model.Documents)
+            {
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-file-text"></i> @doc.Title
+                                </h5>
+                                @if (doc.HasEmbeddings)
+                                {
+                                    <span class="badge bg-success" title="@doc.EmbeddingCount embeddings generated">
+                                        <i class="bi bi-check-circle-fill"></i> Ready
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark" title="No embeddings yet">
+                                        <i class="bi bi-hourglass-split"></i> Pending
+                                    </span>
+                                }
+                            </div>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> @doc.CreatedAt.ToString("MMM dd, yyyy")
+                                    <br>
+                                    <i class="bi bi-tag"></i> @doc.Source
+                                    @if (doc.HasEmbeddings)
+                                    {
+                                        <br />
+                                        <i class="bi bi-stars"></i>
+                                        <text>@doc.EmbeddingCount chunks</text>
+                                    }
+                                </small>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <form method="post" asp-page-handler="GenerateEmbeddings" asp-route-id="@doc.Id" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="@(doc.HasEmbeddings ? "Regenerate embeddings" : "Generate embeddings")">
+                                    <i class="bi bi-diagram-3"></i> @(doc.HasEmbeddings ? "Re-Embed" : "Embed")
+                                </button>
+                            </form>
+                            <a href="/documents/@doc.Id" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@doc.Id" class="d-inline" 
+                                  onsubmit="return confirm('Are you sure you want to delete this document?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Add from URL Modal -->
+<div class="modal fade" id="addFromUrlModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="CreateFromUrl" id="urlForm">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-globe"></i> Add Document from URL</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Web Scraping:</strong> This will extract all text content from the provided URL and optionally crawl nested pages.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url" class="form-label">URL *</label>
+                        <input type="url" class="form-control" id="url" name="Url" required 
+                               placeholder="https://example.com/article">
+                        <small class="text-muted">Enter the full URL including http:// or https://</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nestingLevel" class="form-label">Nesting Level</label>
+                        <select class="form-select" id="nestingLevel" name="NestingLevel">
+                            <option value="0" selected>0 - Only this page</option>
+                            <option value="1">1 - This page + direct links</option>
+                            <option value="2">2 - Two levels deep</option>
+                            <option value="3">3 - Three levels deep</option>
+                        </select>
+                        <small class="text-muted">
+                            Higher levels crawl more pages but take longer. Only same-domain links are followed.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="maxPages" class="form-label">Maximum Pages</label>
+                        <select class="form-select" id="maxPages" name="MaxPages">
+                            <option value="5">5 pages</option>
+                            <option value="10" selected>10 pages</option>
+                            <option value="20">20 pages</option>
+                            <option value="50">50 pages</option>
+                        </select>
+                        <small class="text-muted">Maximum number of pages to scrape (prevents excessive crawling)</small>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="generateEmbeddingsUrl" name="GenerateEmbeddings" checked>
+                        <label class="form-check-label" for="generateEmbeddingsUrl">
+                            Generate embeddings immediately
+                        </label>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="progress d-none" id="scrapingProgress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%">
+                                Scraping website...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="scrapButton">
+                        <i class="bi bi-globe"></i> Scrape & Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Document Modal -->
+<div class="modal fade" id="addDocumentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Add New Document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="title" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="source" class="form-label">Source *</label>
+                        <input type="text" class="form-control" id="source" name="Source" placeholder="e.g., Website, Book, Manual" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Content *</label>
+                        <textarea class="form-control" id="content" name="Content" rows="10" required 
+                                  placeholder="Paste or type the document content here..."></textarea>
+                        <small class="text-muted">The content will be automatically chunked and embedded</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="metadata" class="form-label">Metadata (JSON, optional)</label>
+                        <textarea class="form-control" id="metadata" name="Metadata" rows="2" 
+                                  placeholder='{"category": "technical", "author": "John Doe"}'></textarea>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="generateEmbeddings" name="GenerateEmbeddings" checked>
+                        <label class="form-check-label" for="generateEmbeddings">
+                            Generate embeddings immediately
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Document
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .modal-lg {
+            max-width: 800px;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Show progress when scraping URL
+        document.getElementById('urlForm').addEventListener('submit', function() {
+            document.getElementById('scrapButton').disabled = true;
+            document.getElementById('scrapingProgress').classList.remove('d-none');
+        });
+    </script>
+}

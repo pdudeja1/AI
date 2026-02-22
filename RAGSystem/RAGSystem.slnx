@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../aitalk/aitalk.csproj" />
+  <Project Path="RAGSystem.csproj" />
+</Solution>

@@ -1,0 +1,163 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "RAG System - AI-Powered Document Assistant";
+}
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold mb-4">AI-Powered<br/>Document Assistant</h1>
+                <p class="lead mb-4">
+                    Upload your documents, ask questions, and get intelligent answers powered by Azure OpenAI and Retrieval-Augmented Generation (RAG).
+                </p>
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="/Chat" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-chat-dots"></i> Start Chatting
+                    </a>
+                    <a href="/Library" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="bi bi-file-earmark-text"></i> View Documents
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="feature-illustration">
+                    <i class="bi bi-robot" style="font-size: 15rem; color: #6f42c1; opacity: 0.2;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5">How It Works</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-cloud-upload" style="font-size: 3rem; color: #0d6efd;"></i>
+                </div>
+                <h3>1. Upload Documents</h3>
+                <p>Add your documents, manuals, wikis, or any text content to the system.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-stars" style="font-size: 3rem; color: #198754;"></i>
+                </div>
+                <h3>2. Generate Embeddings</h3>
+                <p>AI processes your documents and creates semantic embeddings for intelligent search.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-chat-square-quote" style="font-size: 3rem; color: #6f42c1;"></i>
+                </div>
+                <h3>3. Ask Questions</h3>
+                <p>Chat with AI and get accurate answers based on your documents with source citations.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Features</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5>Intelligent Search</h5>
+                        <p>Semantic search powered by Azure OpenAI embeddings finds the most relevant information.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5>Context-Aware Responses</h5>
+                        <p>RAG technology ensures answers are grounded in your actual document content.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5>Source Citations</h5>
+                        <p>Every answer includes references to the source documents used.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5>Conversation Memory</h5>
+                        <p>Maintains context across multiple questions in a conversation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Get Started?</h2>
+        <p class="lead mb-4">Transform your documents into an intelligent knowledge base</p>
+        <a href="/Library" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle"></i> Add Your First Document
+        </a>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .feature-illustration {
+        text-align: center;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+
+    .features-section {
+        background: #f8f9fa !important;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .cta-section .btn-primary {
+        background: white;
+        color: #f5576c;
+        border: none;
+    }
+
+    .cta-section .btn-primary:hover {
+        background: #f8f9fa;
+    }
+</style>
+

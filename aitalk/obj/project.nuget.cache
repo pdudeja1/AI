@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dgSpecHash": "Zs8PWV88/VM=",
+  "success": true,
+  "projectFilePath": "D:\\copilot\\RAGSystem\\aitalk\\aitalk.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\hp\\.nuget\\packages\\microsoft.aspnetcore.components.web\\10.0.3\\microsoft.aspnetcore.components.web.10.0.3.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1510",
+      "level": "Warning",
+      "message": "PackageReference Microsoft.AspNetCore.Components.Web will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.",
+      "projectPath": "D:\\copilot\\RAGSystem\\aitalk\\aitalk.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\copilot\\RAGSystem\\aitalk\\aitalk.csproj",
+      "libraryId": "Microsoft.AspNetCore.Components.Web",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}

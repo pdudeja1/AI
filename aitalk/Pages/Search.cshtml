@@ -1,0 +1,120 @@
+@page
+@model aitalk.Pages.SearchModel
+@{
+    ViewData["Title"] = "Search";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-search"></i> Semantic Search</h2>
+            <p class="text-muted">Find relevant information using AI-powered search</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-8 offset-md-2">
+            <form method="post">
+                <div class="input-group input-group-lg">
+                    <input type="text" 
+                           class="form-control" 
+                           name="Query" 
+                           placeholder="Search your documents..."
+                           value="@Model.Query"
+                           required
+                           autofocus>
+                    <select class="form-select" name="TopK" style="max-width: 150px;">
+                        <option value="5">Top 5</option>
+                        <option value="10" selected>Top 10</option>
+                        <option value="20">Top 20</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    @if (Model.Results != null && Model.Results.Any())
+    {
+        <div class="row">
+            <div class="col-md-10 offset-md-1">
+                <div class="mb-3">
+                    <h5>Found @Model.Results.Count results</h5>
+                </div>
+                
+                @foreach (var result in Model.Results)
+                {
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title">
+                                    <i class="bi bi-file-text text-primary"></i> @result.Title
+                                </h5>
+                                <span class="badge bg-success">
+                                    @((result.SimilarityScore * 100).ToString("0.0"))% match
+                                </span>
+                            </div>
+                            <p class="card-text">@result.ChunkText</p>
+                            <div class="mt-2">
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar bg-success" 
+                                         role="progressbar" 
+                                         style="width: @((result.SimilarityScore * 100).ToString("0"))%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (Model.Query != null)
+    {
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No results found for "@Model.Query"
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8 offset-md-2 text-center py-5">
+                <i class="bi bi-search display-1 text-muted"></i>
+                <p class="mt-3 text-muted">Enter a search query to find relevant documents</p>
+            </div>
+        </div>
+    }
+    
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .badge {
+            font-size: 0.9rem;
+        }
+    </style>
+}
